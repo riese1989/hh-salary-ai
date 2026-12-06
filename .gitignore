@@ -1,0 +1,19 @@
+.env
+history.db
+scanner.log
+sber_privet_session.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# профили браузера (содержат сессии/куки)
+hh_profile/
+yandex_profile/
+
+# сгенерированные отчёты
+report.html
+report_files/
+hh_report.html
+hh_vacancies.json

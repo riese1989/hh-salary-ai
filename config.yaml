@@ -1,0 +1,146 @@
+sources:
+  hh:
+    enabled: true
+    adapter: hh_browser
+    profile: hh_profile
+    max_pages: 100
+    headless: true
+  habr:
+    enabled: true
+    adapter: habr_api
+    max_pages: 5
+  getmatch:
+    enabled: true
+    adapter: getmatch_api
+    max_pages: 3
+    per_page: 50
+    specialization: java_scala
+    seniority: ["senior", "lead"]
+    locations: ["moscow", "remote"]
+    salary_min: 250000
+  sber_privet:
+    enabled: true
+    adapter: sber_privet_oauth
+    phone: ${SBER_PRIVET_PHONE}
+    search_string: "Java"
+    per_page: 50
+    max_pages: 20
+    session_file: sber_privet_session.json
+  x5:
+    enabled: true
+    adapter: x5_api
+    per_page: 100
+    max_pages: 5
+    warning: true
+  alfa:
+    enabled: true
+    adapter: alfa_api
+    search_string: "Java"
+    per_page: 100
+    max_pages: 5
+  vk:
+    enabled: true
+    adapter: vk_api
+    search_string: "Java"
+    per_page: 100
+    max_pages: 5
+  ozon:
+    enabled: true
+    adapter: ozon_api
+    search_string: "Java"
+    per_page: 50
+    max_pages: 3
+  tbank:
+    enabled: true
+    adapter: tbank_graphql
+    search_string: "Java"
+    per_page: 50
+    max_pages: 10
+    categories: ["tcareer_it", "tcareer_back_office"]
+  vtb:
+    enabled: true
+    adapter: vtb_api
+    search_string: "Java"
+    per_page: 100
+    max_pages: 5
+  rwb:
+    enabled: true
+    adapter: rwb_api
+    per_page: 100
+    max_pages: 5
+  yandex:
+    enabled: true
+    adapter: yandex_browser
+    profile: yandex_profile
+    search_string: "java"
+    headless: true
+    max_scrolls: 20
+    scroll_delay_ms: 800
+  magnit:
+    enabled: true
+    adapter: magnit_api
+    per_page: 100
+    max_pages: 5
+  godigital:
+    enabled: true
+    adapter: godigital
+    base_url: https://spec.godigital.rocks
+    direction: java
+  hirehi:
+    enabled: true
+    adapter: hirehi_html
+    category: development
+    search_string: java
+    max_pages: 5
+
+search:
+  titles: ["Java разработчик", "Java developer", "Senior Java", "Lead Java", "Backend Java", "Kotlin разработчик", "Kotlin developer", "Senior Kotlin", "Lead Kotlin"]
+  location:
+    area: Москва
+    remote: true
+  exclude_titles: ["Junior", "Стажер", "1С", "QA", "Тестировщик", "Аналитик", "PHP", ".NET", "C#"]
+  salary:
+    min: 300000
+    currency: RUR
+    only_with_salary: true
+    hourly_min: 1200
+    currency_rates:
+      KZT: 0.18
+      UZS: 0.007
+      BYN: 29
+      USD: 90
+      EUR: 100
+  experience: ["between3And6", "moreThan6"]
+  employment: ["full"]
+  employment_only_tk: true
+  exclude_employment: ["ГПХ", "ИП", "самозанят", "договор подряда"]
+  date_posted_days: 7
+  skills_must: ["Java", "Spring"]
+  skills_must_min: 2
+  skills_nice: ["Kotlin", "Kubernetes", "Docker", "AI", "Microservices", "Resilience4j"]
+  exclude_keywords: ["1С", "PHP", ".NET", "C#", "техническая поддержка", "техподдержка", "поддержка пользователей", "служба поддержки", "администрирование"]
+
+scoring:
+  provider: deepseek
+  model: deepseek-chat
+  api_url: https://api.deepseek.com/chat/completions
+  api_key: ${DEEPSEEK_API_KEY}
+  min_score: 60
+  llm_enabled: true
+  company_analysis: true
+  cover_letter: true
+
+telegram:
+  bot_token: ${TELEGRAM_BOT_TOKEN}
+  chat_id: ${TELEGRAM_CHAT_ID}
+  parse_mode: HTML
+
+resume_reference: https://hh.ru/resume/9f69a755ff0b050dbb0039ed1f616c58744645
+
+runtime:
+  db_path: history.db
+  log_file: scanner.log
+  user_agent: "JobFinder/1.0 (alexpestov89@yandex.ru)"
+  request_delay_sec: 0.3
+  max_retries: 3
+  timeout_sec: 20
