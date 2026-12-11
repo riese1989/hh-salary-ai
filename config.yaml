@@ -1,3 +1,5 @@
+dedup_career: true
+
 sources:
   hh:
     enabled: true
@@ -21,6 +23,7 @@ sources:
   sber_privet:
     enabled: true
     adapter: sber_privet_oauth
+    career: true
     phone: ${SBER_PRIVET_PHONE}
     search_string: "Java"
     per_page: 50
@@ -32,27 +35,32 @@ sources:
     per_page: 100
     max_pages: 5
     warning: true
+    career: true
   alfa:
     enabled: true
     adapter: alfa_api
+    career: true
     search_string: "Java"
     per_page: 100
     max_pages: 5
   vk:
     enabled: true
     adapter: vk_api
+    career: true
     search_string: "Java"
     per_page: 100
     max_pages: 5
   ozon:
     enabled: true
     adapter: ozon_api
+    career: true
     search_string: "Java"
     per_page: 50
     max_pages: 3
   tbank:
     enabled: true
     adapter: tbank_graphql
+    career: true
     search_string: "Java"
     per_page: 50
     max_pages: 10
@@ -60,17 +68,20 @@ sources:
   vtb:
     enabled: true
     adapter: vtb_api
+    career: true
     search_string: "Java"
     per_page: 100
     max_pages: 5
   rwb:
     enabled: true
     adapter: rwb_api
+    career: true
     per_page: 100
     max_pages: 5
   yandex:
     enabled: true
     adapter: yandex_browser
+    career: true
     profile: yandex_profile
     search_string: "java"
     headless: true
@@ -79,11 +90,13 @@ sources:
   magnit:
     enabled: true
     adapter: magnit_api
+    career: true
     per_page: 100
     max_pages: 5
   godigital:
     enabled: true
     adapter: godigital
+    career: true
     base_url: https://spec.godigital.rocks
     direction: java
   hirehi:
@@ -129,6 +142,14 @@ scoring:
   llm_enabled: true
   company_analysis: true
   cover_letter: true
+
+quiz:
+  provider: deepseek
+  model: deepseek-chat
+  api_url: https://api.deepseek.com/chat/completions
+  api_key: ${QUIZ_DEEPSEEK_API_KEY}
+  questions_per_point: 4
+  options_per_question: 4
 
 telegram:
   bot_token: ${TELEGRAM_BOT_TOKEN}

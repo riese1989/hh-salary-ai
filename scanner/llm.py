@@ -75,11 +75,11 @@ def _post_chat(payload: dict, headers: dict, api_url: str, timeout: int, max_att
     raise last_err if last_err else RuntimeError("LLM request failed")
 
 
-def chat_json(prompt: str, *, model: str, api_url: str, api_key: str, max_tokens: int = 2000, retries: int = 2) -> dict:
+def chat_json(prompt: str, *, model: str, api_url: str, api_key: str, max_tokens: int = 2000, retries: int = 2, temperature: float = 0) -> dict:
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0,
+        "temperature": temperature,
         "response_format": {"type": "json_object"},
         "max_tokens": max_tokens,
     }

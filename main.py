@@ -27,10 +27,12 @@ from scanner.adapters.yandex import YandexAdapter
 from scanner.adapters.magnit import MagnitAdapter
 from scanner.adapters.godigital import GodigitalAdapter
 from scanner.adapters.hirehi import HirehiAdapter
+from scanner.dedup import dedup_prefer_career
 from scanner.filters import apply_filters, has_exclude_keywords, is_too_old, is_foreign_office
 from scanner.progress import draw_status
 from scanner.report import build_html_report
 from scanner.scoring import Scorer
+from scanner.statuses import DEFAULT_STATUS, is_active_status
 from scanner.store import Store
 
 log = logging.getLogger("scanner")
@@ -160,6 +162,14 @@ def run_scan(cfg: Config, args, progress: bool = True) -> dict:
 
     stats["after_filters"] = len(kept)
 
+    if cfg.dedup_career:
+        career_sources = {name for name, sc in cfg.sources.items() if sc.get("career")}
+        before_dedup = len(kept)
+        kept = dedup_prefer_career(kept, career_sources)
+        removed = before_dedup - len(kept)
+        if removed:
+            log.info("Дедупликация (предпочтение карьерным сайтам) убрала: %d", removed)
+
     scorer = Scorer(cfg.scoring, cfg.search)
     warning_sources = {name for name, sc in cfg.sources.items() if sc.get("warning")}
     scored = []
@@ -247,11 +257,29 @@ def run_scan(cfg: Config, args, progress: bool = True) -> dict:
     if llm_failed:
         log.warning("ИИ был недоступен — отчёт сформирован без ИИ-оценок (эвристика)")
 
+    persisted = []
+    if not args.dry_run:
+        for v, s in scored + yellow + hidden:
+            store.save_vacancy(v, s)
+        statuses = store.current_statuses()
+        current_keys = {v.dedup_key() for v, s in scored + yellow + hidden}
+        for key in store.saved_keys():
+            st = statuses.get(key) or DEFAULT_STATUS
+            if is_active_status(st) and key not in current_keys:
+                saved = store.get_saved_vacancy(key)
+                if saved:
+                    v2, s2 = saved
+                    note = "Сохранена из истории — больше не найдена на источниках"
+                    s2.zone_reasons = [note] if not s2.zone_reasons else s2.zone_reasons + [note]
+                    persisted.append((v2, s2))
+    persisted.sort(key=lambda x: x[1].score, reverse=True)
+
     report_dir = os.path.dirname(abs_path)
     detail_dir = "report_files"
 
     html_report, detail_pages = build_html_report(
         scored, yellow, hidden, stats,
+        persisted=persisted,
         detail_dir=detail_dir,
         report_filename=os.path.basename(abs_path),
         store=store,

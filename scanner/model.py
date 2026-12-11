@@ -1,5 +1,21 @@
 from dataclasses import dataclass, field
 from datetime import datetime
+import re
+
+_COMPANY_STOP = {
+    "ооо", "ао", "пао", "зао", "оао", "ип", "нко",
+    "group", "tech", "technology", "retail", "digital", "team",
+    "software", "lab", "labs", "company", "corp", "inc", "llc", "ltd",
+}
+
+
+def _norm_company(name: str) -> str:
+    s = re.sub(r"[^a-zа-яё0-9]+", " ", (name or "").lower()).strip()
+    return " ".join(t for t in s.split() if t not in _COMPANY_STOP)
+
+
+def _norm_title(title: str) -> str:
+    return re.sub(r"[^a-zа-яё0-9]+", " ", (title or "").lower()).strip()
 
 
 @dataclass
@@ -33,6 +49,9 @@ class Vacancy:
                 return f"url::{url}"
         norm = lambda s: " ".join(str(s or "").lower().split())
         return f"{norm(self.company)}::{norm(self.title)}"
+
+    def match_key(self) -> str:
+        return f"{_norm_company(self.company)}::{_norm_title(self.title)}"
 
     def max_salary(self) -> int:
         vals = [x for x in (self.salary_from, self.salary_to) if x]

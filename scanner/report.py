@@ -151,6 +151,20 @@ button.refresh:disabled {{ background: #9bb6d4; border-color: #9bb6d4; cursor: n
 .modal-box input {{ width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 15px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 4px; }}
 .modal-box button {{ font-family: inherit; font-size: 14px; padding: 8px 18px; border: none; background: #0066cc; color: #fff; border-radius: 4px; cursor: pointer; }}
 .modal-box button:disabled {{ background: #9bb6d4; cursor: not-allowed; }}
+.filterbar {{ display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }}
+.filter-select {{ position: relative; }}
+.filter-toggle {{ font-family: inherit; font-size: 14px; padding: 6px 14px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; }}
+.filter-toggle:hover {{ border-color: #0066cc; }}
+.filter-toggle.active {{ border-color: #0066cc; color: #0066cc; }}
+.filter-count {{ color: #0066cc; margin-left: 4px; }}
+.filter-drop {{ position: absolute; top: 100%; left: 0; z-index: 30; background: #fff; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.15); min-width: 220px; margin-top: 4px; }}
+.filter-drop[hidden] {{ display: none; }}
+.filter-search {{ width: 100%; box-sizing: border-box; font-family: inherit; font-size: 13px; padding: 6px 8px; border: none; border-bottom: 1px solid #eee; outline: none; }}
+.filter-options {{ max-height: 240px; overflow-y: auto; padding: 4px 8px; }}
+.filter-options label {{ display: block; padding: 4px 6px; font-size: 13px; cursor: pointer; white-space: nowrap; }}
+.filter-options label:hover {{ background: #f0f2f5; }}
+.filter-options label.active {{ background: #e8f0fe; }}
+.filter-options input {{ margin-right: 6px; }}
 </style>
 </head>
 <body>
@@ -158,10 +172,37 @@ button.refresh:disabled {{ background: #9bb6d4; border-color: #9bb6d4; cursor: n
 <h1>Отчёт по вакансиям</h1>
 <button id="refresh-btn" class="refresh" type="button">Обновить</button>
 </div>
-<div class="meta">Сформирован: {generated_at} · Найдено: {found} · После фильтров: {after_filters} · В отчёте: {scored} · Жёлтые: {yellow} · Скрыто: {hidden}</div>
+<div class="meta">Сформирован: {generated_at} · Найдено: {found} · После фильтров: {after_filters} · В отчёте: {scored} · В работе: {persisted} · Жёлтые: {yellow} · Скрыто: {hidden}</div>
+
+<div class="filterbar">
+  <div class="filter-select" data-filter="company">
+    <button class="filter-toggle" type="button">Компания <span class="filter-count"></span></button>
+    <div class="filter-drop" hidden>
+      <input class="filter-search" type="text" placeholder="Поиск…">
+      <div class="filter-options"></div>
+    </div>
+  </div>
+  <div class="filter-select" data-filter="source">
+    <button class="filter-toggle" type="button">Источник <span class="filter-count"></span></button>
+    <div class="filter-drop" hidden>
+      <input class="filter-search" type="text" placeholder="Поиск…">
+      <div class="filter-options"></div>
+    </div>
+  </div>
+  <div class="filter-select" data-filter="status">
+    <button class="filter-toggle" type="button">Статус <span class="filter-count"></span></button>
+    <div class="filter-drop" hidden>
+      <input class="filter-search" type="text" placeholder="Поиск…">
+      <div class="filter-options"></div>
+    </div>
+  </div>
+</div>
 
 <h2>Подходящие вакансии</h2>
 {scored_block}
+
+<h2>В работе</h2>
+{persisted_block}
 
 <h2>Возможно неактуальные</h2>
 {yellow_block}
@@ -216,6 +257,9 @@ function cellValue(row, index, type) {{
   return text;
 }}
 document.querySelectorAll('table.sortable').forEach(attachSort);
+</script>
+<script>
+{filter_script}
 </script>
 <script>
 {status_script}
@@ -437,8 +481,19 @@ table.history td.muted {{ color: #999; }}
 .field-btn.passed:hover {{ background: #14632b; }}
 .notes-form label {{ display: block; margin: 0 0 4px; font-size: 13px; color: #555; }}
 .notes-form textarea {{ width: 100%; box-sizing: border-box; font-family: inherit; font-size: 14px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }}
+.quiz-block {{ margin-top: 12px; }}
+.quiz-question {{ border: 1px solid #e2e4e8; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fafbfc; }}
+.quiz-q-title {{ font-weight: 600; margin-bottom: 8px; }}
+.quiz-options {{ display: flex; flex-direction: column; gap: 6px; }}
+.quiz-opt {{ font-family: inherit; font-size: 14px; text-align: left; padding: 8px 12px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; }}
+.quiz-opt:hover {{ border-color: #0066cc; }}
+.quiz-opt.correct {{ border-color: #1a7f37; background: #e3f7e5; color: #1a7f37; font-weight: 600; }}
+.quiz-opt.wrong {{ border-color: #d33; background: #fbe3e3; color: #842029; }}
+.quiz-explanation {{ margin-top: 10px; padding: 8px 12px; background: #eef3fb; border-radius: 4px; font-size: 13px; line-height: 1.5; }}
+.quiz-score {{ margin-top: 12px; font-weight: 700; font-size: 15px; }}
 .cover {{ white-space: pre-wrap; line-height: 1.5; }}
 .analysis {{ line-height: 1.5; }}
+.description {{ white-space: pre-wrap; line-height: 1.5; }}
 .muted {{ color: #999; }}
 button.copy {{ font-family: inherit; font-size: 14px; padding: 6px 14px; border: 1px solid #0066cc; background: #fff; color: #0066cc; border-radius: 4px; cursor: pointer; margin-bottom: 12px; }}
 button.copy:hover {{ background: #0066cc; color: #fff; }}
@@ -457,21 +512,29 @@ button.copy:hover {{ background: #0066cc; color: #fff; }}
 <tr><th>Дата</th><td>{date}</td></tr>
 <tr><th>Ссылка на вакансию</th><td>{link}</td></tr>
 </table>
+<details class="card">
+<summary>Описание вакансии</summary>
+<div class="description">{description}</div>
+</details>
 <details class="card" open>
 <summary>Статус кандидата</summary>
 {status_block}
 {interview_block}
 </details>
 <details class="card">
-<summary>Причины</summary>
+<summary>Тест по заметкам</summary>
+{quiz_block}
+</details>
+<details class="card">
+<summary>Анализ вакансии</summary>
 <div class="analysis">{reasons}</div>
 </details>
 <details class="card">
-<summary>Анализ</summary>
+<summary>Анализ компании</summary>
 <div class="analysis">{analysis}</div>
 </details>
 <details class="card">
-<summary>Причины (зона)</summary>
+<summary>Итог</summary>
 <div class="analysis">{zone_reasons}</div>
 </details>
 <details class="card">
@@ -513,10 +576,154 @@ document.addEventListener('DOMContentLoaded', function () {{
 <script>
 {status_script}
 </script>
+<script>
+{quiz_script}
+</script>
 </body>
 </html>
 """
 
+
+
+_FILTER_SCRIPT = """
+(function () {
+  var tables = Array.prototype.slice.call(document.querySelectorAll('table.sortable'));
+  if (!tables.length) { return; }
+  var filters = ['company', 'source', 'status'];
+
+  var colIndex = {};
+  tables[0].querySelectorAll('th[data-filter]').forEach(function (th) {
+    colIndex[th.getAttribute('data-filter')] = Array.prototype.indexOf.call(th.parentNode.children, th);
+  });
+
+  function distinctValues(col) {
+    var vals = [];
+    var seen = {};
+    tables.forEach(function (table) {
+      var tbody = table.querySelector('tbody');
+      if (!tbody) { return; }
+      for (var r = 0; r < tbody.rows.length; r++) {
+        var cell = tbody.rows[r].cells[col];
+        var text = (cell ? cell.textContent : '').trim();
+        if (text && !seen[text]) { seen[text] = true; vals.push(text); }
+      }
+    });
+    return vals.sort();
+  }
+
+  var state = {};
+  filters.forEach(function (key) {
+    if (colIndex[key] !== undefined) { state[key] = { col: colIndex[key], selected: {} }; }
+  });
+
+  function applyFilters() {
+    tables.forEach(function (table) {
+      var tbody = table.querySelector('tbody');
+      if (!tbody) { return; }
+      for (var r = 0; r < tbody.rows.length; r++) {
+        var row = tbody.rows[r];
+        var show = true;
+        for (var key in state) {
+          var s = state[key];
+          if (!Object.keys(s.selected).length) { continue; }
+          var cell = row.cells[s.col];
+          var text = (cell ? cell.textContent : '').trim();
+          if (!s.selected[text]) { show = false; break; }
+        }
+        row.style.display = show ? '' : 'none';
+      }
+    });
+  }
+
+  function closeAll() {
+    document.querySelectorAll('.filter-drop').forEach(function (d) { d.hidden = true; });
+  }
+  document.addEventListener('click', closeAll);
+
+  filters.forEach(function (key) {
+    var fs = document.querySelector('.filter-select[data-filter="' + key + '"]');
+    if (!fs || !state[key]) { return; }
+    var toggle = fs.querySelector('.filter-toggle');
+    var drop = fs.querySelector('.filter-drop');
+    var search = fs.querySelector('.filter-search');
+    var options = fs.querySelector('.filter-options');
+    var count = fs.querySelector('.filter-count');
+    var s = state[key];
+
+    function updateCount() {
+      var n = Object.keys(s.selected).length;
+      count.textContent = n ? ('(' + n + ')') : '';
+      toggle.classList.toggle('active', n > 0);
+    }
+
+    function buildOptions() {
+      options.innerHTML = '';
+      distinctValues(s.col).forEach(function (v) {
+        var label = document.createElement('label');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = v;
+        cb.checked = !!s.selected[v];
+        cb.addEventListener('change', function () {
+          if (cb.checked) { s.selected[v] = true; } else { delete s.selected[v]; }
+          updateCount();
+          applyFilters();
+        });
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(' ' + v));
+        options.appendChild(label);
+      });
+    }
+
+    function applySearch() {
+      var q = search.value.trim().toLowerCase();
+      var labels = Array.prototype.slice.call(options.children);
+      var visible = [];
+      labels.forEach(function (label) {
+        var cb = label.querySelector('input');
+        var show = !q || cb.value.toLowerCase().indexOf(q) !== -1;
+        label.style.display = show ? '' : 'none';
+        label.classList.remove('active');
+        if (show) { visible.push(label); }
+      });
+      if (q && visible.length === 1) { visible[0].classList.add('active'); }
+    }
+
+    function toggleActive() {
+      var active = options.querySelector('label.active input');
+      if (!active) { return; }
+      active.checked = !active.checked;
+      if (active.checked) { s.selected[active.value] = true; } else { delete s.selected[active.value]; }
+      updateCount();
+      applyFilters();
+      applySearch();
+    }
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (drop.hidden) {
+        closeAll();
+        drop.hidden = false;
+        search.value = '';
+        buildOptions();
+        applySearch();
+        search.focus();
+      } else {
+        drop.hidden = true;
+      }
+    });
+
+    search.addEventListener('input', applySearch);
+    search.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); toggleActive(); }
+    });
+    drop.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    buildOptions();
+    updateCount();
+  });
+})();
+"""
 
 
 _STATUSES_JSON = json.dumps(STATUSES)
@@ -768,6 +975,115 @@ _INTERVIEW_BLOCK = """
 </div>
 """
 
+_QUIZ_BLOCK = """
+<div class="quiz-block">
+  <p class="muted" id="quiz-hint">Тест составляется ИИ (DeepSeek) по вашим заметкам с собеседования: по каждому пункту заметок по несколько вопросов с 4 вариантами ответа.</p>
+  <button id="quiz-start" class="field-btn" type="button">Начать тест</button>
+  <div id="quiz-status" class="muted"></div>
+  <div id="quiz-body"></div>
+</div>
+"""
+
+_QUIZ_SCRIPT = """
+(function () {
+  var KEY = __KEY__;
+  var start = document.getElementById('quiz-start');
+  var statusEl = document.getElementById('quiz-status');
+  var body = document.getElementById('quiz-body');
+  var fileMode = location.protocol === 'file:';
+
+  function renderQuiz(questions) {
+    body.innerHTML = '';
+    var answered = 0, correctCount = 0;
+    questions.forEach(function (q, qi) {
+      var div = document.createElement('div');
+      div.className = 'quiz-question';
+      var title = document.createElement('div');
+      title.className = 'quiz-q-title';
+      title.textContent = (qi + 1) + '. ' + q.question;
+      div.appendChild(title);
+      var opts = document.createElement('div');
+      opts.className = 'quiz-options';
+      q.options.forEach(function (opt, oi) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quiz-opt';
+        b.textContent = opt;
+        b.addEventListener('click', function () {
+          if (div.getAttribute('data-done')) { return; }
+          div.setAttribute('data-done', '1');
+          var isCorrect = oi === q.correct;
+          if (isCorrect) { b.classList.add('correct'); correctCount++; }
+          else {
+            b.classList.add('wrong');
+            opts.querySelectorAll('.quiz-opt')[q.correct].classList.add('correct');
+          }
+          var expl = document.createElement('div');
+          expl.className = 'quiz-explanation';
+          var head = document.createElement('strong');
+          if (isCorrect) {
+            head.textContent = 'Верно. ';
+          } else {
+            head.textContent = 'Неверно. Правильный ответ: ' + q.options[q.correct] + '. ';
+          }
+          expl.appendChild(head);
+          expl.appendChild(document.createTextNode(q.explanation || ''));
+          div.appendChild(expl);
+          answered++;
+          if (answered === questions.length) {
+            var sum = document.createElement('div');
+            sum.className = 'quiz-score';
+            sum.textContent = 'Результат: ' + correctCount + ' из ' + questions.length;
+            body.appendChild(sum);
+          }
+        });
+        opts.appendChild(b);
+      });
+      div.appendChild(opts);
+      body.appendChild(div);
+    });
+  }
+
+  start.addEventListener('click', function () {
+    if (fileMode || start.disabled) { return; }
+    start.disabled = true;
+    statusEl.textContent = 'ИИ формирует вопросы… (может занять 20–40 сек)';
+    body.innerHTML = '';
+    fetch('/api/quiz/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: KEY })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.error) {
+          statusEl.textContent = data.error;
+          start.disabled = false;
+          return;
+        }
+        var questions = (data && data.questions) || [];
+        if (!questions.length) {
+          statusEl.textContent = 'Вопросы не сформированы. Попробуйте ещё раз.';
+          start.disabled = false;
+          return;
+        }
+        statusEl.textContent = '';
+        renderQuiz(questions);
+        start.disabled = false;
+      })
+      .catch(function () {
+        statusEl.textContent = 'Не удалось сформировать тест (сеть/ИИ). Попробуйте ещё раз.';
+        start.disabled = false;
+      });
+  });
+
+  if (fileMode) {
+    start.disabled = true;
+    statusEl.textContent = 'Тест доступен при запуске через веб-сервер (python main.py --serve).';
+  }
+})();
+"""
+
 
 def build_vacancy_page(
     v: Vacancy,
@@ -781,6 +1097,7 @@ def build_vacancy_page(
     company = _esc(v.company) or "—"
     url = _esc(v.url)
     link = f'<a href="{url}" target="_blank" rel="noopener">Открыть вакансию</a>' if v.url else "—"
+    description = _esc(v.description) if v.description else '<span class="muted">—</span>'
     reasons = _reasons_html(s) or '<span class="muted">—</span>'
     analysis = _analysis_html(s) or '<span class="muted">—</span>'
     zone_reasons = _zone_html(s) or '<span class="muted">—</span>'
@@ -789,6 +1106,7 @@ def build_vacancy_page(
     status_script = _STATUS_DETAIL_SCRIPT.replace("__KEY__", json.dumps(v.dedup_key())).replace(
         "__STATUSES_JSON__", _STATUSES_JSON
     )
+    quiz_script = _QUIZ_SCRIPT.replace("__KEY__", json.dumps(v.dedup_key()))
     return _VACANCY_TEMPLATE.format(
         title=title,
         company=company,
@@ -799,6 +1117,7 @@ def build_vacancy_page(
         source=_esc(v.source),
         date=_esc(_fmt_date(v)),
         link=link,
+        description=description,
         reasons=reasons,
         analysis=analysis,
         zone_reasons=zone_reasons,
@@ -806,7 +1125,9 @@ def build_vacancy_page(
         copy_btn=copy_btn,
         status_block=_status_block_html(status or DEFAULT_STATUS, history or []),
         interview_block=_INTERVIEW_BLOCK,
+        quiz_block=_QUIZ_BLOCK,
         status_script=status_script,
+        quiz_script=quiz_script,
         back_href=_esc(back_href),
     )
 
@@ -844,19 +1165,20 @@ def _row(
 
 def _table(rows: list[str]) -> str:
     cols = [
-        ("number", "Балл"),
-        ("string", "Вакансия"),
-        ("string", "Компания"),
-        ("string", "ЗП"),
-        ("number", "ЗП (ИИ)"),
-        ("string", "Формат / локация"),
-        ("string", "Источник"),
-        ("date", "Дата"),
-        ("string", "Статус"),
+        ("number", "Балл", ""),
+        ("string", "Вакансия", ""),
+        ("string", "Компания", "company"),
+        ("string", "ЗП", ""),
+        ("number", "ЗП (ИИ)", ""),
+        ("string", "Формат / локация", ""),
+        ("string", "Источник", "source"),
+        ("date", "Дата", ""),
+        ("string", "Статус", "status"),
     ]
     head = "<table class=\"sortable\"><thead>"
     head += "<tr>" + "".join(
-        f'<th data-type="{t}">{n}</th>' for t, n in cols
+        f'<th data-type="{t}"{(" data-filter=\"" + f + "\"") if f else ""}>{n}</th>'
+        for t, n, f in cols
     ) + "</tr>"
     head += "</thead><tbody>"
     if rows:
@@ -872,12 +1194,14 @@ def build_html_report(
     detail_dir: str = "report_files",
     report_filename: str = "report.html",
     store=None,
+    persisted: list[tuple[Vacancy, ScoreResult]] | None = None,
 ) -> tuple[str, dict[str, str]]:
+    persisted = persisted or []
     statuses = store.current_statuses() if store else {}
     detail_pages: dict[str, str] = {}
     detail_href: dict[int, str] = {}
 
-    groups = [(scored, ""), (yellow, "warning"), (hidden, "hidden")]
+    groups = [(scored, ""), (persisted, ""), (yellow, "warning"), (hidden, "hidden")]
     idx = 0
     for group, kind in groups:
         for v, s in group:
@@ -892,9 +1216,11 @@ def build_html_report(
             )
 
     scored_rows = [_row(v, s, detail_href[id(v)], status=statuses.get(v.dedup_key())) for v, s in scored]
+    persisted_rows = [_row(v, s, detail_href[id(v)], status=statuses.get(v.dedup_key())) for v, s in persisted]
     yellow_rows = [_row(v, s, detail_href[id(v)], warning=True, status=statuses.get(v.dedup_key())) for v, s in yellow]
     hidden_rows = [_row(v, s, detail_href[id(v)], hidden=True, status=statuses.get(v.dedup_key())) for v, s in hidden]
     scored_block = _table(scored_rows) if scored else "<p class=\"meta\">Нет новых подходящих вакансий.</p>"
+    persisted_block = _table(persisted_rows)
     yellow_block = _table(yellow_rows)
     hidden_block = _table(hidden_rows)
     main_html = _HTML_TEMPLATE.format(
@@ -904,10 +1230,13 @@ def build_html_report(
         scored=len(scored),
         yellow=len(yellow),
         hidden=len(hidden),
+        persisted=len(persisted),
         scored_block=scored_block,
+        persisted_block=persisted_block,
         yellow_block=yellow_block,
         hidden_block=hidden_block,
         refresh_script=_REFRESH_SCRIPT,
+        filter_script=_FILTER_SCRIPT,
         status_script=_STATUS_REPORT_SCRIPT,
     )
     return main_html, detail_pages

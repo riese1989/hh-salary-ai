@@ -12,6 +12,13 @@ STATUSES = [
 
 STATUS_BY_KEY = {s["key"]: s for s in STATUSES}
 
+# Статусы, при которых вакансия НЕ сохраняется в отчёте между обновлениями
+DROPPED_STATUSES = {"not_sent", "rejected"}
+
+
+def is_active_status(key: str) -> bool:
+    return (key or DEFAULT_STATUS) not in DROPPED_STATUSES
+
 
 def status_label(key: str) -> str:
     return STATUS_BY_KEY.get(key, STATUS_BY_KEY[DEFAULT_STATUS])["label"]

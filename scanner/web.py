@@ -61,6 +61,37 @@ class ScanManager:
             return self.store.save_notes(key, notes or "")
         return {"url": "", "scheduled_at": "", "notes": ""}
 
+    def generate_quiz(self, key: str) -> dict:
+        from .quiz import generate_quiz
+
+        notes = ""
+        if self.store and key:
+            notes = self.store.get_interview(key).get("notes", "")
+
+        quiz_cfg = (self.cfg.quiz if self.cfg else {}) or {}
+        api_key = quiz_cfg.get("api_key", "") or ""
+        model = quiz_cfg.get("model", "deepseek-chat")
+        api_url = quiz_cfg.get("api_url", "https://api.deepseek.com/chat/completions")
+        questions_per_point = int(quiz_cfg.get("questions_per_point", 4))
+        options_per_question = int(quiz_cfg.get("options_per_question", 4))
+
+        previous = self.store.recent_quiz_questions(key) if (self.store and key) else []
+
+        result = generate_quiz(
+            notes,
+            api_key=api_key,
+            model=model,
+            api_url=api_url,
+            questions_per_point=questions_per_point,
+            options_per_question=options_per_question,
+            previous_questions=previous,
+        )
+
+        questions = result.get("questions", [])
+        if questions and self.store and key:
+            self.store.add_quiz_questions(key, questions)
+        return result
+
     def get_status(self) -> dict:
         with self.lock:
             return {"status": self.status, "error": self.error, "phone": self.phone}
@@ -252,6 +283,19 @@ class _Handler(BaseHTTPRequestHandler):
                 data = {}
             key = data.get("key", "")
             self._send_json(self.manager.save_notes(key, data.get("notes", "")))
+            return
+        if path == "/api/quiz/generate":
+            length = int(self.headers.get("Content-Length", 0) or 0)
+            raw = self.rfile.read(length) if length else b""
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except Exception:
+                data = {}
+            key = data.get("key", "")
+            try:
+                self._send_json(self.manager.generate_quiz(key))
+            except Exception as e:
+                self._send_json({"questions": [], "error": str(e)})
             return
         self.send_error(404)
 

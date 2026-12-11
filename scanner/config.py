@@ -24,9 +24,11 @@ class Config:
         self.sources = self.data.get("sources", {})
         self.search = self.data.get("search", {})
         self.scoring = self.data.get("scoring", {})
+        self.quiz = self.data.get("quiz", {})
         self.telegram = self.data.get("telegram", {})
         self.runtime = self.data.get("runtime", {})
         self.resume_reference = self.data.get("resume_reference", "")
+        self.dedup_career = bool(self.data.get("dedup_career", True))
 
     def enabled_sources(self) -> list[str]:
         return [name for name, s in self.sources.items() if s.get("enabled")]
